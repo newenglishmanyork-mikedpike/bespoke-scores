@@ -255,9 +255,11 @@ const appHTML=g=>{const w=watch(g);if(!w.length)return`<span class="none">${esc(
  return`<span class="app${mine(show[0].n)?' mine':''}">${show.map(x=>esc(short(x.n))+(x.exp?'?':x.area?' (local)':'')).join(' / ')}</span>`};
 
 /* ---------- Saved setup ---------- */
-const KEY='bespoke-scores-v4';
+const KEY='bespoke-scores-v5';
 const tm=(l,t,n)=>({l,t,n,logo:`https://a.espncdn.com/i/teamlogos/soccer/500-dark/${t}.png`});
-const DEF={rank:[tm('soccer/esp.1','86','Real Madrid'),tm('soccer/esp.1','83','Barcelona'),tm('soccer/ger.1','132','Bayern Munich'),tm('soccer/eng.5','633','Altrincham'),{l:'soccer/eng.1'},{l:'football/nfl'},{l:'basketball/nba'}],ch:['Peacock','ESPN+','ESPN','Disney+','Hulu','Paramount+','Netflix','Prime Video','FOX One','HBO Max',...FREE],only:false,hide:false};
+const rkey=r=>r.t?tkey(r.l,r.t):r.l;
+const MU=tm('soccer/eng.1','360','Manchester United');
+const DEF={rank:[tm('soccer/esp.1','86','Real Madrid'),tm('soccer/esp.1','83','Barcelona'),tm('soccer/ger.1','132','Bayern Munich'),tm('soccer/eng.5','633','Altrincham'),MU,{l:'soccer/eng.1'},{l:'football/nfl'},{l:'basketball/nba'}],ch:['Peacock','ESPN+','ESPN','Disney+','Hulu','Paramount+','Netflix','Prime Video','FOX One','HBO Max',...FREE],only:false,hide:false};
 function clean(o){
  if(!o||!Array.isArray(o.rank))return null;
  const str=(v,n=80)=>typeof v==='string'?v.slice(0,n):'';
@@ -271,10 +273,11 @@ function clean(o){
 }
 let S;try{S=clean(JSON.parse(localStorage.getItem(KEY)));
  /* carry over the order from earlier versions and add the default services */
- for(const v of['v3','v2'])if(!S&&(S=clean(JSON.parse(localStorage.getItem('bespoke-scores-'+v)))))S.ch=[...new Set([...S.ch,...DEF.ch])]}catch{}
+ for(const v of['v4','v3','v2'])if(!S&&(S=clean(JSON.parse(localStorage.getItem('bespoke-scores-'+v))))){
+  if(v!=='v4')S.ch=[...new Set([...S.ch,...DEF.ch])];
+  if(!S.rank.some(r=>r.t&&rkey(r)===rkey(MU)))S.rank.splice(S.rank.findLastIndex(r=>r.t)+1,0,MU)}}catch{}
 S||=structuredClone(DEF);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
-const rkey=r=>r.t?tkey(r.l,r.t):r.l;
 
 /* ---------- Fetching ---------- */
 const cache=new Map();
