@@ -182,7 +182,7 @@ footer{color:var(--soft);font-size:14px;padding-block:18px}
  <button id="vday" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM12 5v14M6.5 10h2v5M15.5 10h2v5h-2z"/></svg>Scores</button>
  <button id="vnext" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.8 6.3.7-4.700 4.300 1.300 6.200-5.600-3.200-5.600 3.200 1.300-6.200L3 9.500l6.300-.7z"/></svg>My teams</button>
  <button id="openset" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>My order</button></nav>
-<footer><div class="wrap">Scores, lineups and listings come from ESPN's public feed, which is unofficial and can change. The app names are worked out from each game's channel, and "expected" means it comes from who holds the US rights, not from a listing for that game. Times are in your device's time zone.</div></footer>
+<footer><div class="wrap">Scores, lineups and listings come from ESPN's public feed, which is unofficial and can change. The app names are worked out from each game's channel. A question mark means likely, going by who holds the US rights, with no listing for that game. Times are in your device's time zone.</div></footer>
 <dialog id="dlg" aria-label="Game details"></dialog>
 <script>
 {
@@ -213,11 +213,11 @@ const CN={'Tele':'Telemundo','USA Net':'USA Network','Golf Chnl':'Golf Channel',
 /* Which app streams each channel. Checked December 2026. Sources: nba.com, paramountplus.com, renderfoot.com, worldsoccertalk.com, antennaland.com, dazn.com. */
 const APPS=['ESPN','Peacock','Paramount+','FOX One','Prime Video','Netflix','Apple TV','Fandango','DAZN','LG Channels','NBA League Pass','NFL Sunday Ticket','HBO Max'];
 const FREE=['Fandango','LG Channels'];
-const VIA={'ESPN+':['ESPN','Any ESPN plan'],'ESPN':['ESPN','Needs ESPN Unlimited'],'ABC':['ESPN','Needs ESPN Unlimited'],'ESPN2':['ESPN','Needs ESPN Unlimited'],'ESPNU':['ESPN','Needs ESPN Unlimited'],'SEC Network':['ESPN','Needs ESPN Unlimited'],'ACC Network':['ESPN','Needs ESPN Unlimited'],'ESPN Deportes':['ESPN','Needs ESPN Unlimited'],'NFL Network':['ESPN','Needs ESPN Unlimited'],'CW':['ESPN','Needs ESPN Unlimited'],'NBA TV':['NBA League Pass','On NBA TV nationally. Check the NBA app for blackouts.',1],
+const VIA={'ESPN+':['ESPN','Any ESPN plan'],'ESPN':['ESPN','Needs ESPN Unlimited'],'ABC':['ESPN','Needs ESPN Unlimited'],'ESPN2':['ESPN','Needs ESPN Unlimited'],'ESPNU':['ESPN','Needs ESPN Unlimited'],'SEC Network':['ESPN','Needs ESPN Unlimited'],'ACC Network':['ESPN','Needs ESPN Unlimited'],'ESPN Deportes':['ESPN','Needs ESPN Unlimited'],'NFL Network':['ESPN','Needs ESPN Unlimited'],'CW':['ESPN','Needs ESPN Unlimited'],'NBA TV':['NBA League Pass','On NBA TV. Blackouts possible.',1],
 'Peacock':['Peacock',''],'NBC':['Peacock','Same broadcast as NBC'],'CBS':['Paramount+','Same broadcast as CBS'],'Paramount+':['Paramount+',''],'FOX':['FOX One','Same broadcast as FOX'],'FS1':['FOX One','Same broadcast as FS1'],'FS2':['FOX One','Same broadcast as FS2'],
 'Prime Video':['Prime Video',''],'Netflix':['Netflix',''],'Apple TV':['Apple TV',''],'Apple TV+':['Apple TV',''],'Fandango':['Fandango','Free, with ads'],'DAZN':['DAZN',''],'HBO Max':['HBO Max',''],'NBA League Pass':['NBA League Pass','']};
 /* Used only when a game has no listing of its own. */
-const RIGHTS={'soccer/eng.5':['DAZN','DAZN sells National League games in the US. I could not confirm that it shows every one, so check this game before you pay.'],'soccer/ger.dfb_pokal':['LG Channels','LG Channels, which is free, is reported to be the US home of the German Cup this season.'],'soccer/ger.1':['Fandango','Most Bundesliga games stream free on Fandango. At least 30 a season are on USA Network instead, which has no streaming app of its own.'],'soccer/esp.1':['ESPN','ESPN streams every La Liga game on any ESPN plan.']};
+const RIGHTS={'soccer/eng.5':['DAZN','Likely. DAZN sells the league in the US but may not show every game.'],'soccer/ger.dfb_pokal':['LG Channels','Likely. Free.'],'soccer/ger.1':['Fandango','Likely. Free, but some games are on USA instead.'],'soccer/esp.1':['ESPN','Likely. Any ESPN plan']};
 const norm=s=>String(s).toLowerCase().replace(/^the /,'').replace(/[^a-z0-9+]/g,'');
 function chans(c){
  const out=[],add=(n,m)=>{n=CN[n]||n;if(n&&!out.some(x=>norm(x.n)===norm(n)))out.push({n,m})};
@@ -238,18 +238,20 @@ function watch(g){
  if(g.path==='football/nfl')for(const x of out)if(x.n==='FOX One'||x.n==='Paramount+'){
   const net=x.n==='FOX One'?'fox':'cbs';
   const same=games.filter(o=>o.path===g.path&&o!==g&&Math.abs(new Date(o.date)-new Date(g.date))<54e5&&o.ch.some(c=>norm(c.n)===net));
-  if(same.length){x.note='Only if this game airs in your area';x.area=1;add('NFL Sunday Ticket','If this game does not air in your area')}}
+  if(same.length){x.note='If it airs in your area';x.area=1;add('NFL Sunday Ticket','If it does not air in your area')}}
  if(g.path==='basketball/nba'&&!out.length&&g.ch.length&&!nat.length)add('NBA League Pass','Not if one of these is your local team');
  if(!g.ch.length&&RIGHTS[g.path])add(RIGHTS[g.path][0],RIGHTS[g.path][1],1);
  return out.sort((a,b)=>mine(b.n)-mine(a.n));
 }
+const SHORT={'USA Network':'USA','CBS Sports Network':'CBSSN','NFL Network':'NFLN','Golf Channel':'Golf','Tennis Channel':'Tennis','Big Ten Network':'BTN','NBA League Pass':'League Pass','NFL Sunday Ticket':'Sunday Ticket'};
+const short=n=>SHORT[n]||n;
 function why(g){ /* what to say when no app shows it */
- if(g.ch.length)return'No streaming app';
- return new Date(g.date)-Date.now()>3*864e5?'Not announced yet':'No US viewing listed';
+ if(g.ch.length)return'No stream / '+short((g.ch.find(c=>!/Universo|Telemundo|Deportes/.test(c.n))||g.ch[0]).n);
+ return new Date(g.date)-Date.now()>3*864e5?'TBA':'No US viewing';
 }
-const appHTML=g=>{const w=watch(g);if(!w.length)return`<span class="none">${why(g)}${g.ch.length?`<br>On ${esc((g.ch.find(c=>!/Universo|Telemundo|Deportes/.test(c.n))||g.ch[0]).n)}`:''}</span>`;
+const appHTML=g=>{const w=watch(g);if(!w.length)return`<span class="none">${esc(why(g))}</span>`;
  const show=w.filter(x=>x.n!=='NFL Sunday Ticket'||mine(x.n)).slice(0,2);
- return`<span class="app${mine(show[0].n)?' mine':''}">${show.map(x=>esc(x.n)).join(', ')}</span>${show[0].exp?' <span class="none">expected</span>':show[0].area?'<br><span class="none">if local to you</span>':''}`};
+ return`<span class="app${mine(show[0].n)?' mine':''}">${show.map(x=>esc(short(x.n))+(x.exp?'?':x.area?' (local)':'')).join(' / ')}</span>`};
 
 /* ---------- Saved setup ---------- */
 const KEY='bespoke-scores-v2';
@@ -462,7 +464,7 @@ async function loadDetail(){
 function watchHTML(g){
  const w=watch(g),chn=g.ch.map(c=>c.n+(c.m==='National'||!g.home?'':` (${g[c.m==='Home'?'home':'away'].n} local)`));
  const cable=!w.length&&g.ch.length;
- return`<div class="watch"><h3>Stream it on</h3>${w.length?w.map(x=>`<div><b class="${mine(x.n)?'mine':''}">${esc(x.n)}</b>${x.exp?' (expected)':''}${x.note?`<br><span class="none">${esc(x.note)}</span>`:''}</div>`).join(''):`<div>${esc(why(g))}${cable?'<br><span class="none">These channels only stream through a live TV package such as YouTube TV or Sling, or a local team app.</span>':''}</div>`}${chn.length?`<p>Listed on: ${esc(chn.join(', '))}</p>`:''}</div>`;
+ return`<div class="watch"><h3>Stream it on</h3>${w.length?w.map(x=>`<div><b class="${mine(x.n)?'mine':''}">${esc(x.n)}</b>${x.exp?'?':''}${x.note?`<br><span class="none">${esc(x.note)}</span>`:''}</div>`).join(''):`<div>${esc(why(g))}${cable?'<br><span class="none">Needs live TV, such as YouTube TV or Sling, or a local team app.</span>':''}</div>`}${chn.length?`<p>Listed on: ${esc(chn.join(', '))}</p>`:''}</div>`;
 }
 const pair=(g,f)=>`<div class="two">${ends(g).map(t=>`<div><h3>${esc(t.n)}</h3>${f(t)}</div>`).join('')}</div>`;
 const teamOf=(a,t)=>(a||[]).find(x=>String(x.team?.id)===t.id);
