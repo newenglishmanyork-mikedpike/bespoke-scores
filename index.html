@@ -169,7 +169,7 @@ footer{color:var(--soft);font-size:14px;padding-block:18px}
   <p>Adding a whole league shows all of its games.</p>
   <select class="f" id="al" aria-label="League to add"></select>
   <h3>My streaming services</h3>
-  <p>Tap the ones you have. They show in blue on every game.</p>
+  <p>Tap the ones you have. They show in blue on every game. ESPN+ (now called ESPN Select) doesn't include games on ESPN or ABC; those need ESPN Unlimited.</p>
   <div class="chips" id="chs"></div>
   <h3>Use on another device</h3>
   <p>Your setup is saved in this browser. Copy the code here and paste it into the app on your other device.</p>
@@ -211,13 +211,13 @@ const tkey=(path,id)=>(path.startsWith('soccer/')?'soccer':path)+':'+id;
 /* ---------- Channels: ESPN's short names made readable ---------- */
 const CN={'Tele':'Telemundo','USA Net':'USA Network','Golf Chnl':'Golf Channel','ESPN Deportes':'ESPN Deportes','UniMás':'UniMás','Prime Video':'Prime Video','NBCSN':'NBCSN','Fox':'FOX','NFL Net':'NFL Network','MAX':'HBO Max','Max':'HBO Max','CBSSN':'CBS Sports Network','SECN':'SEC Network','ACCN':'ACC Network','BTN':'Big Ten Network'};
 /* Which app streams each channel. Checked December 2026. Sources: nba.com, paramountplus.com, renderfoot.com, worldsoccertalk.com, antennaland.com, dazn.com. */
-const APPS=['ESPN','Peacock','Paramount+','FOX One','Prime Video','Netflix','Apple TV','Fandango','DAZN','LG Channels','NBA League Pass','NFL Sunday Ticket','HBO Max'];
+const APPS=['ESPN+','ESPN','Peacock','Paramount+','FOX One','Prime Video','Netflix','Apple TV','Fandango','DAZN','LG Channels','NBA League Pass','NFL Sunday Ticket','HBO Max'];
 const FREE=['Fandango','LG Channels'];
-const VIA={'ESPN+':['ESPN','Any ESPN plan'],'ESPN':['ESPN','Needs ESPN Unlimited'],'ABC':['ESPN','Needs ESPN Unlimited'],'ESPN2':['ESPN','Needs ESPN Unlimited'],'ESPNU':['ESPN','Needs ESPN Unlimited'],'SEC Network':['ESPN','Needs ESPN Unlimited'],'ACC Network':['ESPN','Needs ESPN Unlimited'],'ESPN Deportes':['ESPN','Needs ESPN Unlimited'],'NFL Network':['ESPN','Needs ESPN Unlimited'],'CW':['ESPN','Needs ESPN Unlimited'],'NBA TV':['NBA League Pass','On NBA TV. Blackouts possible.',1],
+const VIA={'ESPN+':['ESPN+','Any ESPN plan'],'ESPN':['ESPN','Needs the ESPN Unlimited plan, not just ESPN+'],'ABC':['ESPN','Needs the ESPN Unlimited plan, not just ESPN+'],'ESPN2':['ESPN','Needs the ESPN Unlimited plan, not just ESPN+'],'ESPNU':['ESPN','Needs the ESPN Unlimited plan, not just ESPN+'],'SEC Network':['ESPN','Needs the ESPN Unlimited plan, not just ESPN+'],'ACC Network':['ESPN','Needs the ESPN Unlimited plan, not just ESPN+'],'ESPN Deportes':['ESPN','Needs the ESPN Unlimited plan, not just ESPN+'],'NFL Network':['ESPN','Needs the ESPN Unlimited plan, not just ESPN+'],'CW':['ESPN','Needs the ESPN Unlimited plan, not just ESPN+'],'NBA TV':['NBA League Pass','On NBA TV. Blackouts possible.',1],
 'Peacock':['Peacock',''],'NBC':['Peacock','Same broadcast as NBC'],'CBS':['Paramount+','Same broadcast as CBS'],'Paramount+':['Paramount+',''],'FOX':['FOX One','Same broadcast as FOX'],'FS1':['FOX One','Same broadcast as FS1'],'FS2':['FOX One','Same broadcast as FS2'],
-'Prime Video':['Prime Video',''],'Netflix':['Netflix',''],'Apple TV':['Apple TV',''],'Apple TV+':['Apple TV',''],'Fandango':['Fandango','Free, with ads'],'DAZN':['DAZN',''],'HBO Max':['HBO Max',''],'NBA League Pass':['NBA League Pass','']};
+'Prime Video':['Prime Video',''],'Netflix':['Netflix',''],'Apple TV':['Apple TV',''],'Apple TV+':['Apple TV',''],'Fandango':['Fandango','Free, with ads'],'DAZN':['DAZN',''],'HBO Max':['HBO Max','Standard or Premium plan'],'TNT':['HBO Max','Likely. Standard or Premium plan.',1],'TBS':['HBO Max','Likely. Standard or Premium plan.',1],'truTV':['HBO Max','Likely. Standard or Premium plan.',1],'NBA League Pass':['NBA League Pass','']};
 /* Used only when a game has no listing of its own. */
-const RIGHTS={'soccer/eng.5':['DAZN','Likely. DAZN sells the league in the US but may not show every game.'],'soccer/ger.dfb_pokal':['LG Channels','Likely. Free.'],'soccer/ger.1':['Fandango','Likely. Free, but some games are on USA instead.'],'soccer/esp.1':['ESPN','Likely. Any ESPN plan']};
+const RIGHTS={'soccer/eng.5':['DAZN','Likely. DAZN sells the league in the US but may not show every game.'],'soccer/ger.dfb_pokal':['LG Channels','Likely. Free.'],'soccer/ger.1':['Fandango','Likely. Free, but some games are on USA instead.'],'soccer/esp.1':['ESPN+','Likely. Any ESPN plan']};
 const norm=s=>String(s).toLowerCase().replace(/^the /,'').replace(/[^a-z0-9+]/g,'');
 function chans(c){
  const out=[],add=(n,m)=>{n=CN[n]||n;if(n&&!out.some(x=>norm(x.n)===norm(n)))out.push({n,m})};
@@ -229,12 +229,13 @@ function chans(c){
  const o={National:0,Home:1,Away:2};
  return out.sort((a,b)=>(o[a.m]??0)-(o[b.m]??0));
 }
-const mine=n=>S.ch.includes(n);
+const mine=n=>S.ch.includes(n)||n==='ESPN+'&&S.ch.includes('ESPN');
 /* Apps that show this game: [{n: app, note, exp: expected rather than listed}] */
 function watch(g){
- const out=[],add=(n,note,exp)=>{const h=out.find(x=>x.n===n);if(!h)out.push({n,note,exp});else if(note==='Any ESPN plan')h.note=note};
+ const out=[],add=(n,note,exp)=>{const h=out.find(x=>x.n===n);if(!h)out.push({n,note,exp})};
  const nat=g.ch.filter(c=>c.m==='National');
  for(const c of nat){const v=VIA[Object.keys(VIA).find(k=>norm(k)===norm(c.n))];if(v)add(...v)}
+ if(out.some(x=>x.n==='ESPN+'))out.splice(0,out.length,...out.filter(x=>x.n!=='ESPN')); /* the cheaper plan is enough */
  if(g.path==='football/nfl')for(const x of out)if(x.n==='FOX One'||x.n==='Paramount+'){
   const net=x.n==='FOX One'?'fox':'cbs';
   const same=games.filter(o=>o.path===g.path&&o!==g&&Math.abs(new Date(o.date)-new Date(g.date))<54e5&&o.ch.some(c=>norm(c.n)===net));
@@ -254,9 +255,9 @@ const appHTML=g=>{const w=watch(g);if(!w.length)return`<span class="none">${esc(
  return`<span class="app${mine(show[0].n)?' mine':''}">${show.map(x=>esc(short(x.n))+(x.exp?'?':x.area?' (local)':'')).join(' / ')}</span>`};
 
 /* ---------- Saved setup ---------- */
-const KEY='bespoke-scores-v2';
+const KEY='bespoke-scores-v3';
 const tm=(l,t,n)=>({l,t,n,logo:`https://a.espncdn.com/i/teamlogos/soccer/500-dark/${t}.png`});
-const DEF={rank:[tm('soccer/esp.1','86','Real Madrid'),tm('soccer/esp.1','83','Barcelona'),tm('soccer/ger.1','132','Bayern Munich'),tm('soccer/eng.5','633','Altrincham'),{l:'soccer/eng.1'},{l:'football/nfl'},{l:'basketball/nba'}],ch:['ESPN',...FREE],only:false,hide:false};
+const DEF={rank:[tm('soccer/esp.1','86','Real Madrid'),tm('soccer/esp.1','83','Barcelona'),tm('soccer/ger.1','132','Bayern Munich'),tm('soccer/eng.5','633','Altrincham'),{l:'soccer/eng.1'},{l:'football/nfl'},{l:'basketball/nba'}],ch:['Peacock','ESPN+','Paramount+','Netflix','Prime Video','FOX One','HBO Max',...FREE],only:false,hide:false};
 function clean(o){
  if(!o||!Array.isArray(o.rank))return null;
  const str=(v,n=80)=>typeof v==='string'?v.slice(0,n):'';
@@ -268,7 +269,9 @@ function clean(o){
  const list=a=>Array.isArray(a)?a.filter(x=>typeof x==='string').map(x=>x.slice(0,40)).slice(0,200):[];
  return{rank,ch:list(o.ch),only:!!o.only,hide:!!o.hide};
 }
-let S;try{S=clean(JSON.parse(localStorage.getItem(KEY)))}catch{}
+let S;try{S=clean(JSON.parse(localStorage.getItem(KEY)));
+ /* v2 had one ESPN entry for both plans, switched on by default */
+ if(!S&&(S=clean(JSON.parse(localStorage.getItem('bespoke-scores-v2')))))S.ch=[...new Set([...S.ch.filter(c=>c!=='ESPN'),...DEF.ch])]}catch{}
 S||=structuredClone(DEF);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const rkey=r=>r.t?tkey(r.l,r.t):r.l;
@@ -565,7 +568,7 @@ function drawRank(){
  const by={};for(const l of L)if(!S.rank.some(r=>!r.t&&r.l===l.p))(by[l.g]??=[]).push(l);
  $('al').innerHTML='<option value="">Choose a league to add</option>'+Object.entries(by).map(([g,a])=>`<optgroup label="${g}">${a.map(l=>`<option value="${l.p}">${esc(l.n)}</option>`).join('')}</optgroup>`).join('');
 }
-function drawCh(){$('chs').innerHTML=APPS.map(c=>`<button data-c="${esc(c)}" aria-pressed="${mine(c)}">${esc(c)}${FREE.includes(c)?' (free)':''}</button>`).join('')}
+function drawCh(){$('chs').innerHTML=APPS.map(c=>`<button data-c="${esc(c)}" aria-pressed="${mine(c)}">${c==='ESPN'?'ESPN Unlimited':esc(c)}${FREE.includes(c)?' (free)':''}</button>`).join('')}
 function changed(fetchToo){save();drawRank();if(view==='next')nextUp();else if(fetchToo)load();else draw()}
 {const by={};for(const l of L)if(l.k==='team')(by[l.g]??=[]).push(l);
 $('tl').innerHTML=Object.entries(by).map(([g,a])=>`<optgroup label="${g}">${a.map(l=>`<option value="${l.p}">${esc(l.n)}</option>`).join('')}</optgroup>`).join('')}
@@ -597,7 +600,7 @@ $('rank').onpointerdown=e=>{const h=e.target.closest('.grip');if(!h)return;e.pre
   if(o){const r=o.getBoundingClientRect();if(ev.clientY<r.top+r.height/2)ul.insertBefore(li,o);else ul.insertBefore(li,o.nextSibling)}};
  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);S.rank=[...ul.children].map(x=>S.rank[+x.dataset.i]);changed(false)};
  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)};
-$('chs').onclick=e=>{const c=e.target.closest('[data-c]')?.dataset.c;if(!c)return;S.ch=mine(c)?S.ch.filter(x=>x!==c):[...S.ch,c];save();for(const b of $('chs').children)b.setAttribute('aria-pressed',mine(b.dataset.c));view==='next'?nextUp():draw()};
+$('chs').onclick=e=>{const c=e.target.closest('[data-c]')?.dataset.c;if(!c)return;S.ch=S.ch.includes(c)?S.ch.filter(x=>x!==c):[...S.ch,c];save();for(const b of $('chs').children)b.setAttribute('aria-pressed',mine(b.dataset.c));view==='next'?nextUp():draw()};
 $('copy').onclick=async()=>{const code=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(S))));
  try{await navigator.clipboard.writeText(code);$('setmsg').textContent='Copied. Paste it into the app on your other device.'}catch{$('paste').value=code;$('paste').select();$('setmsg').textContent='Copy the code from the box above.'}};
 $('paste').onchange=e=>{try{const o=clean(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(e.target.value.trim()),c=>c.charCodeAt(0)))));if(!o)throw 0;S=o;e.target.value='';$('setmsg').textContent='Setup loaded.';toggles();drawCh();changed(true)}catch{$('setmsg').textContent="That code didn't work. Copy it again from the other device."}};
